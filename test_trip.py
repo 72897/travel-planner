@@ -39,3 +39,9 @@ def test_calendar_has_one_event_for_each_day():
     assert "DTSTART;VALUE=DATE:20260301\r\nDTEND;VALUE=DATE:20260302" in text
     assert all(len(line.encode()) <= 75 for line in text.split("\r\n"))
     assert "Fort\\, museum" in text.replace("\r\n ", "")
+
+
+def test_interests_are_limited():
+    many = trip.read_interests(",".join(f"thing {i}" for i in range(50)))
+    assert len(many) == 10 and many[-1] == "thing 9"
+    assert len(trip.read_interests("x" * 500)[0]) == 40

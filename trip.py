@@ -4,14 +4,17 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 
 
+MAX_INTERESTS = 10
+
+
 def read_interests(text):
-    """Split at commas, drop empty parts and repeated words, keep the order."""
+    """Split at commas, drop empty parts and repeated words, keep the order and at most ten."""
     interests = {}
     for part in text.split(","):
-        word = " ".join(part.split())
+        word = " ".join(part.split())[:40]
         if word:
             interests.setdefault(word.lower(), word)
-    return list(interests.values())
+    return list(interests.values())[:MAX_INTERESTS]
 
 
 GROUPS = {
