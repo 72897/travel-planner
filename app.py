@@ -5,6 +5,8 @@ import gradio as gr
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 
+from trip import read_interests
+
 itinerary_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a helpful travel agent. Create a {days}-day itinerary for {city} based on the user's interests: {interests}. "
                "The budget is {budget} and the pace is {pace}. Give each day its own heading and a bulleted list with timings. "
@@ -16,7 +18,7 @@ itinerary_prompt = ChatPromptTemplate.from_messages([
 
 def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medium", pace: str = "Balanced"):
     city = city.strip()
-    interest_list = [i.strip() for i in interests.split(",") if i.strip()]
+    interest_list = read_interests(interests)
     if not city or not interest_list:
         raise gr.Error("Please enter a city and at least one interest.")
 
