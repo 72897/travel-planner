@@ -45,3 +45,9 @@ def test_interests_are_limited():
     many = trip.read_interests(",".join(f"thing {i}" for i in range(50)))
     assert len(many) == 10 and many[-1] == "thing 9"
     assert len(trip.read_interests("x" * 500)[0]) == 40
+
+
+def test_file_names():
+    assert trip.safe_name("S\u00e3o Paulo / Brazil") == "sao-paulo-brazil"
+    assert trip.safe_name("../../etc") == "etc"
+    assert trip.safe_name("\u092a\u0941\u0923\u0947") == "trip"

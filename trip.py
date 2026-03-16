@@ -1,5 +1,6 @@
 """Everything about a trip that needs no AI, so it can be tested without a key."""
 import re
+import unicodedata
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
@@ -90,3 +91,9 @@ def calendar(city, start, days, plan):
             "END:VEVENT",
         ]
     return "\r\n".join(_fold(line) for line in [*lines, "END:VCALENDAR"]) + "\r\n"
+
+
+def safe_name(city):
+    """"São Paulo / Brazil" -> "sao-paulo-brazil", which every system accepts."""
+    plain = unicodedata.normalize("NFKD", city).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:40] or "trip"
