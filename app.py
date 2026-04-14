@@ -5,7 +5,7 @@ import gradio as gr
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 
-from trip import GROUPS, calendar, describe_dates, describe_group, packing_list, read_interests, read_start, safe_name
+from trip import GROUPS, budget_table, calendar, describe_dates, describe_group, packing_list, read_interests, read_start, safe_name
 
 itinerary_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a helpful travel agent. Create a {days}-day itinerary for {city} based on the user's interests: {interests}. "
@@ -18,7 +18,7 @@ itinerary_prompt = ChatPromptTemplate.from_messages([
 
 
 def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medium", pace: str = "Balanced",
-                   group: str = "Alone", needs: str = "", first_day: str = ""):
+                   group: str = "Alone", needs: str = "", first_day: str = "", total: float | None = None):
     city = city.strip()
     interest_list = read_interests(interests)
     if not city or not interest_list:
@@ -48,7 +48,8 @@ def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medi
     except Exception as e:
         raise gr.Error(f"Failed to generate the itinerary: {e}")
 
-    plan = f"{response.content}\n\n{packing_list(group, int(days))}"
+    parts = [response.content, budget_table(total, int(days)), packing_list(group, int(days))]
+    plan = "\n\n".join(part for part in parts if part)
 
     with tempfile.NamedTemporaryFile("w", suffix=".md", prefix=f"{safe_name(city)}-", delete=False, encoding="utf-8") as file:
         file.write(f"# {city}, {int(days)} day(s)\n\n{plan}\n")
@@ -71,6 +72,7 @@ interface = gr.Interface(
         gr.Dropdown(list(GROUPS), value="Alone", label="Who is travelling"),
         gr.Textbox(label="Special needs (optional)", placeholder="vegetarian food, wheelchair access", max_length=200),
         gr.Textbox(label="First day (optional)", placeholder="2026-03-25", max_length=10),
+        gr.Number(label="Money for the whole trip (optional, any currency)", minimum=0, precision=0, value=None),
     ],
     outputs=[gr.Markdown(label="Itinerary"), gr.File(label="Download the itinerary", file_count="multiple")],
     flagging_mode="never",

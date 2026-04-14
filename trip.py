@@ -118,3 +118,21 @@ def packing_list(group, days):
         *EXTRAS.get(group, []),
     ]
     return "## What to pack\n\n" + "\n".join(f"- [ ] {item}" for item in items)
+
+
+PARTS = {"Hotel": 40, "Food": 25, "Travel": 20, "Tickets and extras": 15}
+
+
+def budget_table(total, days):
+    """One hotel night less than days, but at least one. Rounding differences go to the last part."""
+    total = int(total or 0)
+    if total <= 0:
+        return ""
+    nights = max(1, days - 1)
+    rows, left = [], total
+    for i, (name, percent) in enumerate(PARTS.items()):
+        amount = left if i == len(PARTS) - 1 else round(total * percent / 100)
+        left -= amount
+        unit = nights if name == "Hotel" else days
+        rows.append(f"| {name} | {amount:,} | {amount // unit:,} per {'night' if name == 'Hotel' else 'day'} |")
+    return "\n".join(["## Budget", "", "| For | Total | Average |", "| --- | ---: | ---: |", *rows])

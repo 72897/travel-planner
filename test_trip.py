@@ -59,3 +59,12 @@ def test_packing_list():
     assert "Wet wipes" in trip.packing_list("Family with children", 2)
     for group in trip.GROUPS:
         assert trip.packing_list(group, 3).count("- [ ]") >= 5
+
+
+def test_budget_parts_add_up():
+    table = trip.budget_table(10_001, 3)
+    assert "| Hotel | 4,000 | 2,000 per night |" in table
+    amounts = [int(row.split("|")[2].replace(",", "")) for row in table.splitlines()[4:]]
+    assert sum(amounts) == 10_001
+    assert trip.budget_table(None, 3) == trip.budget_table(-5, 3) == ""
+    assert "per night" in trip.budget_table(100, 1)
