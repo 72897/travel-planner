@@ -51,3 +51,11 @@ def test_file_names():
     assert trip.safe_name("S\u00e3o Paulo / Brazil") == "sao-paulo-brazil"
     assert trip.safe_name("../../etc") == "etc"
     assert trip.safe_name("\u092a\u0941\u0923\u0947") == "trip"
+
+
+def test_packing_list():
+    assert "2 sets of clothes\n" in trip.packing_list("Couple", 1)
+    assert "6 sets of clothes and a small bag" in trip.packing_list("Couple", 7)
+    assert "Wet wipes" in trip.packing_list("Family with children", 2)
+    for group in trip.GROUPS:
+        assert trip.packing_list(group, 3).count("- [ ]") >= 5

@@ -97,3 +97,24 @@ def safe_name(city):
     """"São Paulo / Brazil" -> "sao-paulo-brazil", which every system accepts."""
     plain = unicodedata.normalize("NFKD", city).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")[:40] or "trip"
+
+
+EXTRAS = {
+    "Family with children": ["Snacks and water for the way", "Small games or books", "Wet wipes"],
+    "Older travellers": ["Medicine for the whole trip and the prescription", "Comfortable shoes"],
+    "Alone": ["Address of the hotel on paper", "Copy of the ID for somebody at home"],
+}
+
+
+def packing_list(group, days):
+    """Fixed rules instead of the AI: always the same, instant and free."""
+    clothes = min(days, 5) + 1
+    items = [
+        "ID card or passport, tickets, some cash",
+        "Phone charger and power bank",
+        f"{clothes} sets of clothes" + (" and a small bag for washing" if days > 5 else ""),
+        "Toothbrush, soap, sun cream",
+        "Personal medicine",
+        *EXTRAS.get(group, []),
+    ]
+    return "## What to pack\n\n" + "\n".join(f"- [ ] {item}" for item in items)
