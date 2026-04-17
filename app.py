@@ -5,10 +5,11 @@ import gradio as gr
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 
-from trip import read_interests
+from trip import GROUPS, describe_group, read_interests
 
 itinerary_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a helpful travel agent. Create a {days}-day itinerary for {city} based on the user's interests: {interests}. "
+               "The travellers are {travellers}. "
                "The budget is {budget} and the pace is {pace}. Give each day its own heading and a bulleted list with timings. "
                "Keep places that are near each other on the same day, and add a short list of practical tips. "
                "Opening hours and prices change, so remind the traveller to check them. Answer in Markdown."),
@@ -16,7 +17,8 @@ itinerary_prompt = ChatPromptTemplate.from_messages([
 ])
 
 
-def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medium", pace: str = "Balanced"):
+def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medium", pace: str = "Balanced",
+                   group: str = "Alone", needs: str = ""):
     city = city.strip()
     interest_list = read_interests(interests)
     if not city or not interest_list:
@@ -34,7 +36,8 @@ def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medi
     try:
         response = llm.invoke(
             itinerary_prompt.format_messages(
-                city=city, interests=", ".join(interest_list), days=int(days), budget=budget.lower(), pace=pace.lower()
+                city=city, interests=", ".join(interest_list), days=int(days), budget=budget.lower(), pace=pace.lower(),
+                travellers=describe_group(group, needs),
             )
         )
     except Exception as e:
@@ -53,6 +56,8 @@ interface = gr.Interface(
         gr.Slider(1, 7, value=1, step=1, label="Number of days"),
         gr.Radio(["Low", "Medium", "High"], value="Medium", label="Budget"),
         gr.Radio(["Relaxed", "Balanced", "Packed"], value="Balanced", label="Pace"),
+        gr.Dropdown(list(GROUPS), value="Alone", label="Who is travelling"),
+        gr.Textbox(label="Special needs (optional)", placeholder="vegetarian food, wheelchair access", max_length=200),
     ],
     outputs=[gr.Markdown(label="Itinerary"), gr.File(label="Download the itinerary")],
     flagging_mode="never",

@@ -17,6 +17,7 @@ Planning a trip means reading many blogs and joining the pieces into a day that 
 - Plans for one to seven days
 - Low, medium or high budget
 - Relaxed, balanced or packed days
+- Fits the group: alone, couple, family, friends or older travellers, with special needs such as vegetarian food
 - Download the plan as Markdown
 
 ## Built with

@@ -9,3 +9,17 @@ def read_interests(text):
         if word:
             interests.setdefault(word.lower(), word)
     return list(interests.values())
+
+
+GROUPS = {
+    "Alone": "one person travelling alone, so prefer safe areas and places where it is easy to meet people",
+    "Couple": "a couple",
+    "Family with children": "a family with children, so keep walks short, plan breaks and end the day early",
+    "Friends": "a group of friends",
+    "Older travellers": "older travellers, so avoid long stairs and steep climbs and plan breaks",
+}
+
+
+def describe_group(group, needs=""):
+    needs = " ".join(needs.split())[:200]
+    return f"{GROUPS[group]}. Also respect: {needs}" if needs else GROUPS[group]
