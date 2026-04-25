@@ -15,6 +15,7 @@ Planning a trip means reading many blogs and joining the pieces into a day that 
 ## Features
 
 - Plans for one to seven days
+- With a first day, the plan has real dates and avoids places that are closed on that weekday
 - Low, medium or high budget
 - Relaxed, balanced or packed days
 - Fits the group: alone, couple, family, friends or older travellers, with special needs such as vegetarian food
