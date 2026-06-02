@@ -136,3 +136,10 @@ def budget_table(total, days):
         unit = nights if name == "Hotel" else days
         rows.append(f"| {name} | {amount:,} | {amount // unit:,} per {'night' if name == 'Hotel' else 'day'} |")
     return "\n".join(["## Budget", "", "| For | Total | Average |", "| --- | ---: | ---: |", *rows])
+
+
+def countdown(start, today=None):
+    if not start:
+        return ""
+    left = (start - (today or date.today())).days
+    return "The trip starts today." if left == 0 else f"{left} {'day' if left == 1 else 'days'} to go."

@@ -68,3 +68,11 @@ def test_budget_parts_add_up():
     assert sum(amounts) == 10_001
     assert trip.budget_table(None, 3) == trip.budget_table(-5, 3) == ""
     assert "per night" in trip.budget_table(100, 1)
+
+
+def test_countdown():
+    today = date(2026, 1, 30)
+    assert trip.countdown(date(2026, 1, 30), today) == "The trip starts today."
+    assert trip.countdown(date(2026, 1, 31), today) == "1 day to go."
+    assert trip.countdown(date(2026, 2, 2), today) == "3 days to go."
+    assert trip.countdown(None) == ""

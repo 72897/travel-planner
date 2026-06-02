@@ -5,7 +5,7 @@ import gradio as gr
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 
-from trip import GROUPS, budget_table, calendar, describe_dates, describe_group, packing_list, read_interests, read_start, safe_name
+from trip import GROUPS, budget_table, calendar, countdown, describe_dates, describe_group, packing_list, read_interests, read_start, safe_name
 
 itinerary_prompt = ChatPromptTemplate.from_messages([
     ("system", "You are a helpful travel agent. Create a {days}-day itinerary for {city} based on the user's interests: {interests}. "
@@ -58,7 +58,7 @@ def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medi
         with tempfile.NamedTemporaryFile("w", suffix=".ics", prefix=f"{safe_name(city)}-", delete=False, encoding="utf-8", newline="") as file:
             file.write(calendar(city, start, int(days), response.content))
         files.append(file.name)
-    return plan, files
+    return "\n\n".join(part for part in (countdown(start), plan) if part), files
 
 
 interface = gr.Interface(
