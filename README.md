@@ -17,6 +17,8 @@ Planning a trip means reading many blogs and joining the pieces into a day that 
 - Plans for one to seven days
 - With a first day, the plan has real dates and avoids places that are closed on that weekday
 - Low, medium or high budget
+- Splits a total amount into hotel, food, travel and tickets
+- Packing list for the group and the length of the trip
 - Relaxed, balanced or packed days
 - Fits the group: alone, couple, family, friends or older travellers, with special needs such as vegetarian food
 - Download the plan as Markdown and as a calendar file for Google Calendar, Outlook or a phone
