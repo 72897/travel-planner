@@ -26,3 +26,16 @@ def test_dates():
     text = trip.describe_dates(date(2026, 2, 28), 2)
     assert "Saturday, 28 February 2026; Sunday, 01 March 2026" in text
     assert "not fixed" in trip.describe_dates(None, 2)
+
+
+def test_calendar_has_one_event_for_each_day():
+    plan = "Intro\n\n## Day 1: Old town\n- 09:00 Fort, museum\n\n### **Day 2** \u2013 Beach\n- Swim; rest " + "x" * 200
+    assert trip.split_days(plan, 3)[0].startswith("Old town")
+    assert trip.split_days(plan, 3)[1].startswith("Beach")
+    assert trip.split_days(plan, 3)[2] == ""
+    text = trip.calendar("Goa, India", date(2026, 2, 28), 2, plan)
+    assert text.count("BEGIN:VEVENT") == 2
+    assert "SUMMARY:Goa\\, India\\, day 1\r\n" in text
+    assert "DTSTART;VALUE=DATE:20260301\r\nDTEND;VALUE=DATE:20260302" in text
+    assert all(len(line.encode()) <= 75 for line in text.split("\r\n"))
+    assert "Fort\\, museum" in text.replace("\r\n ", "")

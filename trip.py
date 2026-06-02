@@ -1,5 +1,7 @@
 """Everything about a trip that needs no AI, so it can be tested without a key."""
-from datetime import date, timedelta
+import re
+import uuid
+from datetime import date, datetime, timedelta, timezone
 
 
 def read_interests(text):
@@ -46,3 +48,42 @@ def describe_dates(start, days):
         return "The dates are not fixed yet."
     names = [f"{start + timedelta(days=i):%A, %d %B %Y}" for i in range(days)]
     return f"The days are: {'; '.join(names)}. Do not plan places that are usually closed on that weekday."
+
+
+def split_days(plan, days):
+    """Find the text of each day by its heading, such as "## Day 2: Old town"."""
+    parts = re.split(r"^#+[ \t*]*Day[ \t]+(\d+)\b", plan, flags=re.MULTILINE | re.IGNORECASE)
+    found = {int(number): text for number, text in zip(parts[1::2], parts[2::2])}
+    return [found.get(day, "").strip(" :*-\n\u2013\u2014") for day in range(1, days + 1)]
+
+
+def _escape(text):
+    return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def _fold(line):
+    """The format allows 75 bytes in a line. Longer ones continue on the next line after a space."""
+    pieces, piece = [], ""
+    for char in line:
+        if len((piece + char).encode()) > 74:
+            pieces.append(piece)
+            piece = ""
+        piece += char
+    return "\r\n ".join([*pieces, piece])
+
+
+def calendar(city, start, days, plan):
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Travel Planner//EN"]
+    for i, text in enumerate(split_days(plan, days)):
+        day = start + timedelta(days=i)
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:{day:%Y%m%d}-{i}-{uuid.uuid4().hex}@travel-planner",
+            f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
+            f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
+            f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
+            f"SUMMARY:{_escape(f'{city}, day {i + 1}')}",
+            f"DESCRIPTION:{_escape(text)}",
+            "END:VEVENT",
+        ]
+    return "\r\n".join(_fold(line) for line in [*lines, "END:VCALENDAR"]) + "\r\n"
