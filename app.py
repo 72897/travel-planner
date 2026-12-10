@@ -1,16 +1,20 @@
 import os
+import tempfile
 
 import gradio as gr
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 
 itinerary_prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are a helpful travel agent. Create a day trip itinerary for {city} based on the user's interests: {interests}. Provide a brief, bulleted itinerary with timings."),
-    ("human", "Create an itinerary for my day trip"),
+    ("system", "You are a helpful travel agent. Create a {days}-day itinerary for {city} based on the user's interests: {interests}. "
+               "The budget is {budget} and the pace is {pace}. Give each day its own heading and a bulleted list with timings. "
+               "Keep places that are near each other on the same day, and add a short list of practical tips. "
+               "Opening hours and prices change, so remind the traveller to check them. Answer in Markdown."),
+    ("human", "Create an itinerary for my trip"),
 ])
 
 
-def travel_planner(city: str, interests: str) -> str:
+def travel_planner(city: str, interests: str, days: int = 1, budget: str = "Medium", pace: str = "Balanced"):
     city = city.strip()
     interest_list = [i.strip() for i in interests.split(",") if i.strip()]
     if not city or not interest_list:
@@ -27,22 +31,31 @@ def travel_planner(city: str, interests: str) -> str:
     )
     try:
         response = llm.invoke(
-            itinerary_prompt.format_messages(city=city, interests=", ".join(interest_list))
+            itinerary_prompt.format_messages(
+                city=city, interests=", ".join(interest_list), days=int(days), budget=budget.lower(), pace=pace.lower()
+            )
         )
     except Exception as e:
         raise gr.Error(f"Failed to generate the itinerary: {e}")
-    return response.content
+
+    with tempfile.NamedTemporaryFile("w", suffix=".md", prefix="itinerary-", delete=False, encoding="utf-8") as file:
+        file.write(f"# {city}, {int(days)} day(s)\n\n{response.content}\n")
+    return response.content, file.name
 
 
 interface = gr.Interface(
     fn=travel_planner,
     inputs=[
-        gr.Textbox(label="Enter the city for your day trip"),
-        gr.Textbox(label="Enter your interests (comma-separated)"),
+        gr.Textbox(label="Enter the city for your trip"),
+        gr.Textbox(label="Enter your interests (comma-separated)", placeholder="food, history, museums"),
+        gr.Slider(1, 7, value=1, step=1, label="Number of days"),
+        gr.Radio(["Low", "Medium", "High"], value="Medium", label="Budget"),
+        gr.Radio(["Relaxed", "Balanced", "Packed"], value="Balanced", label="Pace"),
     ],
-    outputs=gr.Textbox(label="Generated Itinerary"),
+    outputs=[gr.Markdown(label="Itinerary"), gr.File(label="Download the itinerary")],
+    flagging_mode="never",
     title="Travel Itinerary Planner",
-    description="Enter a city and your interests to generate a personalized day trip itinerary.",
+    description="Enter a city and your interests to generate a personalized itinerary.",
 )
 
 if __name__ == "__main__":
