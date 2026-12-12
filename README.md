@@ -1,85 +1,64 @@
-# 🧳 AI Travel Planner
+# Travel planner
 
-An AI-powered **Travel Planner** that helps you create a personalized travel itinerary.  
-You just choose your **state** and **interested places**, and the chatbot will generate a **day-wise routine with timings** for your trip.  
+Enter a city, your interests, the number of days and a budget, and get a plan with times.
 
-Built using **Gradio**, **LangChain**, and **Groq LLMs** 🚀
+## The problem it solves
 
----
+Planning a trip means reading many blogs and joining the pieces into a day that really works. Lists of "top 10 places" ignore how much time and money you have.
 
-## ✨ Features
-- 🗺️ Select a state and tourist attractions you want to visit.  
-- 🤖 AI chatbot generates a travel routine with time slots.  
-- ⏱️ Optimized itinerary for better time management.  
-- 🌐 Simple and interactive **Gradio UI**.  
-- ⚡ Powered by **LangChain** + **Groq** for smart planning.  
+**What users run into**
 
----
+- Top lists are the same for everyone
+- Too much is planned for one day
+- The budget is noticed only at the end
 
-## 🛠️ Tech Stack
-- [Python 3.10+](https://www.python.org/)  
-- [Gradio](https://gradio.app/) – UI framework  
-- [LangChain](https://www.langchain.com/) – LLM orchestration  
-- [Groq](https://groq.com/) – Fast LLM API  
+## Features
 
----
+- Plans for one to seven days
+- Low, medium or high budget
+- Relaxed, balanced or packed days
+- Download the plan as Markdown
 
-## 📦 Installation
+## Built with
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/your-username/travel-planner.git
-   cd travel-planner
-Create a virtual environment (optional but recommended):
+- Python, Gradio and LangChain 1
+- Groq
 
-bash
-Copy
-Edit
+## Run it locally
+
+You need Python 3.10 or newer.
+
+```bash
+git clone https://github.com/72897/travel-planner.git
+cd travel-planner
 python -m venv venv
-source venv/bin/activate   # On Linux/Mac
-venv\Scripts\activate      # On Windows
-Install dependencies:
-
-bash
-Copy
-Edit
+venv\Scripts\activate        # Linux and Mac: source venv/bin/activate
 pip install -r requirements.txt
-Set your Groq API Key in environment variables:
+```
 
-bash
-Copy
-Edit
-export GROQ_API_KEY="your_api_key_here"     # Linux/Mac
-setx GROQ_API_KEY "your_api_key_here"       # Windows
-🚀 Usage
-Run the app:
-
-bash
-Copy
-Edit
+```bash
+set GROQ_API_KEY=your_key        # Linux and Mac: export GROQ_API_KEY=your_key
 python app.py
-This will start a Gradio web app. Open the link in your browser and start planning your trip 🎉.
+```
 
-📁 Project Structure
-bash
-Copy
-Edit
-travel-planner/
-│── app.py               # Main Gradio app
-│── requirements.txt      # Python dependencies
-│── README.md             # Project documentation
-🔮 Future Enhancements
-📍 Add Google Maps integration for directions.
+Open http://localhost:7860.
 
-🏨 Suggest hotels and restaurants.
+## Settings
 
-📆 Multi-day planning with budget estimation.
+| Name | Meaning |
+| --- | --- |
+| `GROQ_API_KEY` | Key from [console.groq.com](https://console.groq.com) |
+| `GROQ_MODEL` | Model name, optional |
+| `GRADIO_SHARE` | `True` gives a public link |
 
-📱 Deploy as a web app / mobile app.
+## Good to know
 
-🤝 Contributing
-Contributions are welcome!
-Feel free to fork this repo, open issues, and submit PRs.
+The plan is written by a language model. Check opening times and prices before you go.
 
-📜 License
-This project is licensed under the MIT License.
+## License
+
+See [LICENSE](LICENSE).
+
+## Author
+
+Kunal Singh, [github.com/72897](https://github.com/72897)
