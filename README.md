@@ -28,24 +28,51 @@ Planning a trip means reading many blogs and joining the pieces into a day that 
 - Python, Gradio and LangChain 1
 - Groq
 
-## Run it locally
+## How to run it
 
-You need Python 3.10 or newer.
+1. Install [Python](https://www.python.org/downloads/) 3.10 or newer. On Windows, tick "Add python.exe to PATH" in the installer.
 
-```bash
-git clone https://github.com/72897/travel-planner.git
-cd travel-planner
-python -m venv venv
-venv\Scripts\activate        # Linux and Mac: source venv/bin/activate
-pip install -r requirements.txt
-```
+2. On this page, click the green **Code** button, then **Download ZIP**. Extract the ZIP file.
 
-```bash
-set GROQ_API_KEY=your_key        # Linux and Mac: export GROQ_API_KEY=your_key
-python app.py
-```
+3. Open the extracted folder. On Windows, click the address bar, type `cmd` and press Enter. A black window opens in this folder.
 
-Open http://localhost:7860.
+4. Install the libraries. This takes a few minutes.
+
+   Windows:
+
+   ```bat
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+   Linux and Mac:
+
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+5. Get a free key at https://console.groq.com/keys. Start the app with your key in place of `your_key`.
+
+   Windows:
+
+   ```bat
+   set GROQ_API_KEY=your_key
+   python app.py
+   ```
+
+   Linux and Mac:
+
+   ```bash
+   export GROQ_API_KEY=your_key
+   python app.py
+   ```
+
+6. Open http://localhost:7860 in your browser.
+
+To stop the app, press Ctrl + C in the black window. Next time, open the black window in the folder again and only run `venv\Scripts\activate` (Linux and Mac: `source venv/bin/activate`) and the start command.
 
 ## Settings
 
